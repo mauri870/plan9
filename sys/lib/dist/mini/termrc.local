@@ -1,0 +1,25 @@
+#!/bin/rc
+
+facedom=FACEDOM
+
+for (i in dns)
+	touch /sys/log/$i
+
+# v86's NE2000 emulation has no backend, so termrc's unconditional DHCP
+# `ip/ipconfig` never gets a reply and hangs forever before profile can
+# start rio. Give DHCP a bounded window; if nothing answers, kill it and
+# fall back to loopback so /net/ipifc/0/ctl exists and termrc's own
+# ipconfig call is skipped. Real networks (QEMU slirp, real hardware)
+# still get DHCP as before, just no longer with an unbounded wait.
+if(! test -e /net/ipifc/0/ctl){
+	ip/ipconfig &
+	pid=$apid
+	for(i in `{seq 1 8}){
+		if(! test -e /net/ipifc/0/ctl)
+			sleep 1
+	}
+	if(! test -e /net/ipifc/0/ctl){
+		echo kill >/proc/$pid/ctl >[2]/dev/null
+		ip/ipconfig loopback /dev/null 127.1
+	}
+}
