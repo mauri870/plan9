@@ -27,3 +27,34 @@ to test an as-yet-uninstalled kernel.
 The plan9.ini is loaded from [/cfg/pxe/525400123456](cfg/pxe/525400123456).
 (That number is the VM's MAC address.)
 Changes made to that file will be visible on the next VM boot.
+
+## Browser emulator (v86)
+
+This repo also boots in the browser, emulated with **v86**. It uses
+[boot/mini.raw](boot/mini.raw), a small self-contained Plan 9 disk image
+(bootloader + kernel + a minimal `rio`/`rc` root filesystem) built from
+[sys/lib/dist/mini](sys/lib/dist/mini), so no PXE/TFTP/network server is
+needed like the diskless setup above.
+
+### Getting Started
+
+```bash
+git clone https://github.com/rsc/plan9
+cd plan9
+
+make build
+make serve # to serve the emulator in a browser
+make qemu  # to test boot/mini.raw directly in qemu
+```
+
+To rebuild `boot/mini.raw` after changing the kernel, `sys/lib/dist/mini/proto`,
+or the desktop startup script `sys/lib/dist/mini/riostart` (the browser demo's
+equivalent of `plan9.ini` — both live side by side in `sys/lib/dist/mini`):
+
+```bash
+make rebuild-mini
+```
+
+This boots the diskless VM headlessly (same as `./boot/qemu`, sharing this
+checkout via u9fs), rebuilds the kernel, `9load`, and the mini image inside
+it, and writes the result back to `boot/mini.raw`. It takes several minutes.

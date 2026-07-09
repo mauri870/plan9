@@ -1,0 +1,90 @@
+<!doctype html>
+<title>Mauri870's Plan 9 Emu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    background: black;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+#screen_container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+    height: calc(var(--app-height, 1vh) * 100);
+    height: 100dvh;
+}
+
+#screen_container canvas {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+#screen_container div {
+    white-space: pre;
+    font: 14px monospace;
+    line-height: 17px;
+    color: #ffffff;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/v86@0.5.373/build/libv86.min.js"></script>
+<script>
+"use strict";
+
+window.onload = function()
+{
+    function setAppHeight() {
+        var viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        document.documentElement.style.setProperty("--app-height", (viewportHeight * 0.01) + "px");
+    }
+
+    setAppHeight();
+    window.addEventListener("resize", setAppHeight);
+    window.addEventListener("orientationchange", setAppHeight);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", setAppHeight);
+    }
+
+    var emulator = window.emulator = new V86({
+        wasm_path: "https://cdn.jsdelivr.net/npm/v86@0.5.373/build/v86.wasm",
+        memory_size: 512 * 1024 * 1024,
+        vga_memory_size: 8 * 1024 * 1024,
+        screen_container: document.getElementById("screen_container"),
+        bios: {
+            url: "seabios.bin",
+        },
+        vga_bios: {
+            url: "vgabios.bin",
+        },
+        hda: {
+            url: "mini.raw",
+            async: true,
+        },
+        acpi: true,
+        autostart: true,
+    });
+
+    document.getElementById("screen_container").addEventListener("click", function()
+    {
+        emulator.keyboard_send_scancodes([]);
+        emulator.lock_mouse && emulator.lock_mouse();
+    });
+}
+</script>
+
+<noscript>
+    <div style="color: white; background: black; font-family: monospace; padding: 1em; text-align: center;">
+        JavaScript is required to run this emulator. Please enable JavaScript in your browser settings.
+    </div>
+</noscript>
+<div id="screen_container">
+    <div></div>
+    <canvas style="display: none"></canvas>
+</div>

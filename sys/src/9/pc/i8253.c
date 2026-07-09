@@ -218,9 +218,18 @@ guesscpuhz(int aalcycles)
 		m->cpuhz = cpufreq;
 	}
 
-	/* don't divide by zero in trap.c */
-	if (m->cpumhz == 0)
-		panic("guesscpuhz: zero m->cpumhz");
+	/*
+	 * guard against bogus calibration on inaccurate emulated timers:
+	 * zero divides by zero in trap.c; implausibly high values make
+	 * every delay loop calibrated from cpumhz/loopconst take far too
+	 * long in real time (looks like a hang).
+	 */
+	if (m->cpumhz == 0 || m->cpumhz > 20000){
+		m->cpumhz = 1000;
+		m->cpuhz = 1000000000LL;
+		m->cyclefreq = m->cpuhz;
+		m->loopconst = (m->cpuhz/1000)/aalcycles;
+	}
 	i8253.hz = Freq<<Tickshift;
 }
 
