@@ -97,7 +97,7 @@ echo "rebuild-mini: rebuilding mini.raw"
 run "cd /sys/lib/dist/mini && mk clean && mk" 600
 
 echo "rebuild-mini: extracting mini.raw"
-run "cp /root/boot/mini.raw /sys/lib/dist/mini/mini.raw.new" 120
+run "cp /root/boot/mini.raw /sys/lib/dist/mini/mini.raw.new" 600
 
 # u9fs can lag behind rc's cp returning: wait for the host-side copy of the
 # file to stop growing before tearing down the VM, or the write gets
@@ -120,7 +120,7 @@ while :; do
 	prev=$size
 	sleep 3
 	waited=$((waited + 3))
-	if [ "$waited" -ge 300 ]; then
+	if [ "$waited" -ge 900 ]; then
 		echo "rebuild-mini: timed out waiting for mini.raw.new to settle" >&2
 		exit 1
 	fi

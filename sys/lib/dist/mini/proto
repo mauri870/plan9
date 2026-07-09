@@ -43,6 +43,8 @@ $cputype
 		ns
 		p
 		page
+		plumb
+		plumber
 		ps
 		pwd
 		ramfs
@@ -71,7 +73,6 @@ dev
 env
 fd
 lib
-	bunny.bit
 	face
 		+
 	namespace
@@ -120,10 +121,6 @@ sys
 	lib
 		plumb
 			+
-	src
-		9
-			pc
-				i8253.c
 	log
 		cs	666 sys sys	/sys/lib/dist/pc/emptyfile
 		dns	666 sys sys	/sys/lib/dist/pc/emptyfile
@@ -138,7 +135,13 @@ usr
 		bin
 			rc
 				riostart	775 glenda glenda	/sys/lib/dist/mini/riostart
+				screensize
 		lib
+			acme.dump
+			acme.dump.small
+			first.window
+			plumbing
 			profile	775 glenda glenda	/sys/lib/dist/mini/profile
+		readme.acme
 		readme.rio
 		tmp
