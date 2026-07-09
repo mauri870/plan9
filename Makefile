@@ -9,7 +9,7 @@ build-img: pre
 	cp boot/mini.raw build/mini.raw
 
 build: deps build-img
-	cp index.html build/index.html
+	sed "s/__MINI_RAW_SIZE__/$$(stat -c %s boot/mini.raw)/" index.html > build/index.html
 
 qemu: build-img
 	qemu-system-i386 -display sdl -m 512 -drive file=build/mini.raw,format=raw
