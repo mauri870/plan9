@@ -34,6 +34,7 @@ kvmflag=
 test -w /dev/kvm && kvmflag=-enable-kvm
 
 qemu-system-x86_64 $kvmflag -m 1G -smp 1 -serial stdio \
+	-display sdl \
 	-drive file=$pxe,format=raw -snapshot \
 	-device virtio-net-pci,netdev=net0,$mac \
 	-netdev "user,id=net0,$u9fs,$tftp" \

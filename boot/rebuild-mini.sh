@@ -66,7 +66,7 @@ KVM_FLAG=""
 [ -w /dev/kvm ] && KVM_FLAG="-enable-kvm"
 
 exec 3<>"$FIFO"
-qemu-system-x86_64 $KVM_FLAG -m 1G -smp 1 -serial stdio \
+qemu-system-x86_64 $KVM_FLAG -cpu host -m 4G -smp 1 -serial stdio \
 	-drive file="$BOOTDIR/pxeboot.raw",format=raw -snapshot \
 	-device virtio-net-pci,netdev=net0,mac=52:54:00:12:34:56 \
 	-netdev "user,id=net0,$u9fs,$tftp" \
