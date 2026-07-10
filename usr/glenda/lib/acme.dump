@@ -6,9 +6,9 @@ f          0          24           0           0           1
          24          34          16           1           0 /usr/glenda/ Del Snarf Get | Look 
 f          1          25         567         567           1 
          25          34         567           0           0 readme.acme Del Snarf Undo | Look 
-e          2           0           0           0           1
-         23          49          52           0           0 /mail/fs/mbox/ Del Snarf | Look Put Mail Delmesg
+e          2           0           0           0           1 
+         23          49          52           0           0 /mail/fs/mbox/ Del Snarf | Look Put Mail Delmesg 
 /acme/mail
 Mail mbox
-f          3          26           0           0           1
-         26          34           0           0           0 /dev/swap Del Snarf Get | Look
+f          2          26           0           0           1 
+         26          34           0           0           0 /dev/swap Del Snarf Get | Look 
