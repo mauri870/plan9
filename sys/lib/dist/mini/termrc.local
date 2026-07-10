@@ -1,0 +1,10 @@
+#!/bin/rc
+
+facedom=FACEDOM
+
+for (i in dns)
+	touch /sys/log/$i
+
+DNSSERVER=1.1.1.1
+ip/ipconfig
+ndb/dns -r

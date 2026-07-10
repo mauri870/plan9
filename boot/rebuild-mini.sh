@@ -94,6 +94,7 @@ run "cp /sys/src/9/pc/9pcgz /386/9pcgz" 60
 run "cp /sys/src/9/pcboot/9load /386/9load" 60
 
 echo "rebuild-mini: rebuilding mini.raw"
+run "bind /sys/lib/dist/mini/termrc.local /rc/bin/termrc.local"
 run "cd /sys/lib/dist/mini && mk clean && mk" 600
 
 echo "rebuild-mini: extracting mini.raw"
