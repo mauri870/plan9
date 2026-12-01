@@ -334,6 +334,9 @@ enum {
 	Fxsr	= 1<<24,	/* have SSE FXSAVE/FXRSTOR */
 	Sse	= 1<<25,	/* thus sfence instr. */
 	Sse2	= 1<<26,	/* thus mfence & lfence instr.s */
+
+	/* cx */
+	Rdrnd	= 1<<30,	/* have RDRAND instr. */
 };
 
 /*

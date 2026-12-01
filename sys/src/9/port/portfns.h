@@ -294,6 +294,7 @@ int		qwindow(Queue*);
 int		qwrite(Queue*, void*, int);
 void		qnoblock(Queue*, int);
 int		rand(void);
+int		(*hwrandom)(ulong*);
 void		randominit(void);
 ulong		randomread(void*, ulong);
 void		rdb(void);

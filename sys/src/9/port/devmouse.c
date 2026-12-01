@@ -118,8 +118,8 @@ mousereset(void)
 
 	curs = arrow;
 	Cursortocursor(&arrow);
-	/* redraw cursor about 30 times per second */
-	addclock0link(mouseclock, 33);
+	/* redraw cursor about 100 times per second */
+	addclock0link(mouseclock, 10);
 }
 
 static void

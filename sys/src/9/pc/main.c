@@ -89,6 +89,16 @@ fpsavealloc(void)
 		panic("cpu%d: can't allocate fpsavalign", m->machno);
 }
 
+static void
+randident(void)
+{
+	ulong regs[4];
+
+	cpuid(1, regs);
+	if(regs[2] & Rdrnd)
+		hwrandom = rdrand;
+}
+
 static int
 isa20on(void)
 {
@@ -129,6 +139,7 @@ main(void)
 	kbdinit();
 	i8253init();
 	cpuidentify();
+	randident();
 	meminit();
 	confinit();
 	archinit();

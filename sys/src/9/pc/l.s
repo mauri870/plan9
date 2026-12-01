@@ -13,6 +13,7 @@
 #define CPUID		BYTE $0x0F; BYTE $0xA2	/* CPUID, argument in AX */
 #define WRMSR		BYTE $0x0F; BYTE $0x30	/* WRMSR, argument in AX/DX (lo/hi) */
 #define RDTSC 		BYTE $0x0F; BYTE $0x31	/* RDTSC, result in AX/DX (lo/hi) */
+#define RDRAND		BYTE $0x0F; BYTE $0xC7; BYTE $0xF0 /* RDRAND, result in AX */
 #define RDMSR		BYTE $0x0F; BYTE $0x32	/* RDMSR, result in AX/DX (lo/hi) */
 #define HLT		BYTE $0xF4
 #define INVLPG	BYTE $0x0F; BYTE $0x01; BYTE $0x39	/* INVLPG (%ecx) */
@@ -669,6 +670,22 @@ TEXT _cycles(SB), $0				/* time stamp counter */
  */
 TEXT lcycles(SB),1,$0
 	RDTSC
+	RET
+
+/*
+ *	int rdrand(ulong*);
+ *
+ * returns 0 if no random word is ready.
+ */
+TEXT rdrand(SB), $0
+	RDRAND
+	JCC	_norand
+	MOVL	p+0(FP), CX
+	MOVL	AX, 0(CX)
+	MOVL	$1, AX
+	RET
+_norand:
+	XORL	AX, AX
 	RET
 
 TEXT rdmsr(SB), $0				/* model-specific register */

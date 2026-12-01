@@ -43,6 +43,7 @@ enum
 	/* modes */
 	ModeMsk=0xe,
 	Square=	0x6,		/* periodic square wave */
+	Rate=	0x4,		/* periodic rate generator */
 	Trigger=0x0,		/* interrupt on terminal count */
 	Sstrobe=0x8,		/* software triggered strobe */
 
@@ -85,16 +86,18 @@ i8253init(void)
 	i8253.period = Freq/HZ;
 
 	/*
-	 *  enable a 1/HZ interrupt for providing scheduling interrupts
+	 *  enable a 1/HZ interrupt for providing scheduling interrupts.
+	 *  use the rate generator, not square waves: it counts down by one,
+	 *  while emulators disagree about whether square waves count by two.
 	 */
-	outb(Tmode, Load0|Square);
+	outb(Tmode, Load0|Rate);
 	outb(T0cntr, (Freq/HZ));	/* low byte */
 	outb(T0cntr, (Freq/HZ)>>8);	/* high byte */
 
 	/*
 	 *  enable a longer period counter to use as a clock
 	 */
-	outb(Tmode, Load2|Square);
+	outb(Tmode, Load2|Rate);
 	outb(T2cntr, 0);		/* low byte */
 	outb(T2cntr, 0);		/* high byte */
 	x = inb(T2ctl);
@@ -191,16 +194,14 @@ guesscpuhz(int aalcycles)
 
 	/*
  	 *  figure out clock frequency and a loop multiplier for delay().
-	 *  n.b. counter goes up by 2*Freq
 	 */
 	if(x == 0)
 		x = 1;			/* avoid division by zero on vmware 7 */
-	cpufreq = (vlong)loops*((aalcycles*2*Freq)/x);
+	cpufreq = (vlong)loops*((aalcycles*Freq)/x);
 	m->loopconst = (cpufreq/1000)/aalcycles;	/* AAM+LOOP's for 1 ms */
 
 	if(m->havetsc && a != b){  /* a == b means virtualbox has confused us */
-		/* counter goes up by 2*Freq */
-		b = (b-a)<<1;
+		b -= a;
 		b *= Freq;
 		b /= x;
 
@@ -256,7 +257,7 @@ i8253timerset(uvlong next)
 	if(i8253.period != period){
 		ilock(&i8253);
 		/* load new value */
-		outb(Tmode, Load0|Square);
+		outb(Tmode, Load0|Rate);
 		outb(T0cntr, period);		/* low byte */
 		outb(T0cntr, period >> 8);		/* high byte */
 
@@ -305,12 +306,13 @@ i8253read(uvlong *hz)
 	y = inb(T2cntr);
 	y |= inb(T2cntr)<<8;
 
-	if(y < i8253.last)
+	/* equal means no time has passed, not a full wrap */
+	if(y <= i8253.last)
 		x = i8253.last - y;
 	else {
 		x = i8253.last + (0x10000 - y);
 		if (x > 3*MaxPeriod) {
-			outb(Tmode, Load2|Square);
+			outb(Tmode, Load2|Rate);
 			outb(T2cntr, 0);		/* low byte */
 			outb(T2cntr, 0);		/* high byte */
 			y = 0xFFFF;
@@ -318,7 +320,7 @@ i8253read(uvlong *hz)
 		}
 	}
 	i8253.last = y;
-	i8253.ticks += x>>1;
+	i8253.ticks += x;
 	ticks = i8253.ticks;
 	iunlock(&i8253);
 

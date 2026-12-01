@@ -22,6 +22,8 @@ struct Rb
 	ulong	randn;
 } rb;
 
+int (*hwrandom)(ulong*);	/* hardware generator, if there is one */
+
 static int
 rbnotfull(void*)
 {
@@ -35,6 +37,37 @@ static int
 rbnotempty(void*)
 {
 	return rb.wp != rb.rp;
+}
+
+static void
+rbput(uchar c)
+{
+	*rb.wp ^= c;
+	if(rb.wp+1 == rb.ep)
+		rb.wp = rb.buf;
+	else
+		rb.wp = rb.wp+1;
+
+	if(rb.wakeme)
+		wakeup(&rb.consumer);
+}
+
+/*
+ *  fill the buffer from the hardware generator, without
+ *  burning cpu time to gather clock jitter.
+ */
+static void
+hwgenrandom(void*)
+{
+	ulong x;
+
+	for(;;){
+		sleep(&rb.producer, rbnotfull, 0);
+		if((*hwrandom)(&x))
+			rbput(x);
+		else
+			tsleep(&up->sleep, return0, 0, 10);
+	}
 }
 
 static void
@@ -71,23 +104,20 @@ randomclock(void)
 		return;
 	rb.next = 0;
 
-	*rb.wp ^= rb.bits;
-	if(rb.wp+1 == rb.ep)
-		rb.wp = rb.buf;
-	else
-		rb.wp = rb.wp+1;
-
-	if(rb.wakeme)
-		wakeup(&rb.consumer);
+	rbput(rb.bits);
 }
 
 void
 randominit(void)
 {
-	/* Frequency close but not equal to HZ */
-	addclock0link(randomclock, 13);
 	rb.ep = rb.buf + sizeof(rb.buf);
 	rb.rp = rb.wp = rb.buf;
+	if(hwrandom != nil){
+		kproc("genrandom", hwgenrandom, 0);
+		return;
+	}
+	/* Frequency close but not equal to HZ */
+	addclock0link(randomclock, 13);
 	kproc("genrandom", genrandom, 0);
 }
 
